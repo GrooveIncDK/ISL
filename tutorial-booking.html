@@ -173,12 +173,23 @@ textarea.note{min-height:100px;resize:vertical;}
   // Pull a real snippet of what the student wrote, if anything, for honest context —
   // no fabricated "what you'll discuss" copy.
   const content = await getGatedContent(courseId);
-  const exerciseIds = content.filter(c => c.content_type === 'exercise').map(c => c.id);
+  // Quote the LAST exercise in the course (the closing contemplation),
+  // falling back to the latest earlier exercise the student has answered.
+  const exercises = content
+    .filter(c => c.content_type === 'exercise')
+    .sort((a, b) => (b.week_number - a.week_number) || (b.sort_order - a.sort_order));
   let quote = '';
-  if (exerciseIds.length) {
-    const { data: prog } = await sb.from('progress').select('reflection_text').in('content_id', exerciseIds).not('reflection_text', 'is', null).limit(1);
-    if (prog && prog[0] && prog[0].reflection_text) {
-      const t = prog[0].reflection_text.trim();
+  if (exercises.length) {
+    const me = await getCurrentUser();
+    const { data: prog } = await sb.from('progress')
+      .select('content_id, reflection_text')
+      .eq('user_id', me.id)
+      .in('content_id', exercises.map(e => e.id))
+      .not('reflection_text', 'is', null);
+    const textById = Object.fromEntries((prog || []).map(r => [r.content_id, (r.reflection_text || '').trim()]));
+    const pick = exercises.find(e => textById[e.id]);
+    if (pick) {
+      const t = textById[pick.id];
       quote = t.length > 220 ? t.slice(0, 220) + '\u2026' : t;
     }
   }
