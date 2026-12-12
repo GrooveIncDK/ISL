@@ -206,12 +206,17 @@ main{padding:0 0 90px;}
     if (content.length === 0) {
       html += `<p class="no-content-note">Course materials are being finalised — check back soon.</p>`;
     } else {
+      // The last week, if it holds only exercises, is the closing
+      // contemplation, not another numbered week (same rule as the course room).
+      const weekNums = [...new Set(content.filter(c => c.week_number && c.content_type !== 'workbook').map(c => c.week_number))].sort((x, y) => x - y);
+      const lastWeek = weekNums[weekNums.length - 1];
+      const closingWeek = lastWeek && content.filter(c => c.week_number === lastWeek && c.content_type !== 'workbook').every(c => c.content_type === 'exercise') ? lastWeek : null;
       for (const item of content) {
         const done = attemptedIds.has(item.id);
         html += `
           <div class="content-item">
             <div>
-              ${item.week_number ? `<div class="week">Week ${item.week_number}</div>` : ''}
+              ${item.week_number ? `<div class="week">${item.week_number === closingWeek && item.content_type === 'exercise' ? 'Contemplation' : 'Week ' + item.week_number}</div>` : ''}
               <h3>${item.title}</h3>
               ${item.body ? `<p>${item.body}</p>` : ''}
               ${item.download_url ? `<a class="download-link" href="${item.download_url}" target="_blank" rel="noopener">Download materials &rarr;</a>` : ''}

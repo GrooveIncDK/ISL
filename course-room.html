@@ -424,7 +424,10 @@ textarea.reflection{width:100%;min-height:140px;background:var(--night-2);border
     html += '</section>';
   } else {
     // Weekly layout.
-    html += '<section class="room-section wrap"><h2>Your five weeks</h2>';
+    const WEEK_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+    const weekCount = weekNums.length;
+    const weekHeading = weekCount === 1 ? 'Your week' : 'Your ' + (WEEK_WORDS[weekCount] || weekCount) + ' weeks';
+    html += '<section class="room-section wrap"><h2>' + weekHeading + '</h2>';
     html += weekNums.map(wk => {
       const items = byWeek[wk];
       const teaching = items.find(c => c.content_type === 'teaching');

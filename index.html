@@ -364,7 +364,7 @@ document.querySelectorAll('.gloss-term').forEach(function (t) {
 
 function priceLabel(c) {
   if (!c.price_confirmed) return 'Price to be confirmed';
-  return c.price_dkk.toLocaleString('da-DK') + ' DKK';
+  return c.price_dkk.toLocaleString('da-DK') + ' DKK' + (c.on_sale ? '' : ' &middot; Opening soon');
 }
 function courseCardHTML(c, i) {
   var duration = c.duration || 'Duration to be confirmed';
@@ -380,7 +380,7 @@ async function loadCourses() {
   var grid = document.getElementById('courseGrid');
   var navPanel = document.getElementById('navCoursesPanel');
   if (typeof sb === 'undefined' || !sb) { grid.innerHTML = '<div class="course-grid-status">Courses are temporarily unavailable — please check back shortly.</div>'; return; }
-  var { data, error } = await sb.from('courses').select('id,title,summary,duration,price_dkk,price_confirmed,sort_order')
+  var { data, error } = await sb.from('courses').select('id,title,summary,duration,price_dkk,price_confirmed,on_sale,sort_order')
     .eq('is_professional', false).eq('active', true).order('sort_order', { ascending: true });
   if (error || !data || !data.length) {
     grid.innerHTML = '<div class="course-grid-status">Courses are temporarily unavailable — please check back shortly.</div>';

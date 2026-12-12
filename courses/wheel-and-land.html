@@ -376,7 +376,7 @@ async function initEnrolCard() {
   if (!course.on_sale) {
     body.innerHTML =
       '<div class="price-display"><span class="price-label">Course fee</span><span class="price-value">' + course.price_dkk.toLocaleString('da-DK') + ' DKK</span></div>' +
-      '<p class="vat-note" style="margin:-8px 0 14px;font-size:0.82rem;color:var(--charcoal-soft);">From 1 January 2028: ' + Math.round(course.price_dkk * 1.25).toLocaleString('da-DK') + ' kr incl. 25%&nbsp;VAT</p>' +
+      '<p class="vat-note" style="margin:-8px 0 14px;font-size:0.82rem;color:var(--charcoal-soft);">From 1 January 2028: ' + (course.price_dkk * 1.25).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr incl. 25%&nbsp;VAT</p>' +
       '<p class="enrol-note">This course opens for enrolment soon. Ask below and we&rsquo;ll let you know the moment enrolment opens.</p>' +
       '<a class="btn btn-gold" href="mailto:admin@ISLearning.org?subject=' + encodeURIComponent(COURSE_TITLE + ' — notify me when enrolment opens') + '">Notify me</a>';
     return;
@@ -384,7 +384,7 @@ async function initEnrolCard() {
 
   body.innerHTML =
     '<div class="price-display"><span class="price-label">Course fee</span><span class="price-value">' + course.price_dkk.toLocaleString('da-DK') + ' DKK</span></div>' +
-    '<p class="vat-note" style="margin:-8px 0 14px;font-size:0.82rem;color:var(--charcoal-soft);">From 1 January 2028: ' + Math.round(course.price_dkk * 1.25).toLocaleString('da-DK') + ' kr incl. 25%&nbsp;VAT</p>' +
+    '<p class="vat-note" style="margin:-8px 0 14px;font-size:0.82rem;color:var(--charcoal-soft);">From 1 January 2028: ' + (course.price_dkk * 1.25).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr incl. 25%&nbsp;VAT</p>' +
     '<div class="sandbox-banner"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 5.5v2.5M7 9.5h.01" stroke-linecap="round"/></svg><span>Sandbox mode — charged via PayPal in DKK.</span></div>' +
     '<label class="consent" id="consent-wrap" style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 12px;font-size:0.86rem;line-height:1.5;color:var(--charcoal);cursor:pointer;"><input type="checkbox" id="withdrawal-consent" style="margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--turquoise);"><span>I ask ISL to give me access to this course immediately, before the 14-day withdrawal period ends, and I understand that I lose my right of withdrawal once access begins. See <a href="../terms.html#s9">Terms of Service &sect;9</a>.</span></label>' +
     '<div id="paypal-button-container"></div>' +
