@@ -108,6 +108,9 @@ input:focus-visible,select:focus-visible{outline:none;border-color:var(--turquoi
           <option value="business">Business</option>
         </select>
       </div>
+      <div class="field">
+        <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;cursor:pointer;"><input type="checkbox" id="signupAge" required style="width:18px;height:18px;margin-top:2px;flex:none;"><span>I confirm that I am 18 years of age or older (<a href="terms.html#s3">Terms of Service &sect;3</a>).</span></label>
+      </div>
       <button type="submit" class="btn" id="signupBtn">Create Account</button>
     </form>
   </div>
@@ -184,6 +187,12 @@ document.getElementById('signinForm').addEventListener('submit', async (e) => {
 });
 
 // ---- Sign up ----
+// The browser's own "required" bubble shows the approved 18+ message.
+const ageBox = document.getElementById('signupAge');
+const AGE_MSG = 'Please confirm that you are 18 or over to create an account.';
+const syncAgeMsg = () => ageBox.setCustomValidity(ageBox.checked ? '' : AGE_MSG);
+ageBox.addEventListener('change', syncAgeMsg);
+syncAgeMsg();
 document.getElementById('signupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('signupBtn');
@@ -192,6 +201,11 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
   const email = document.getElementById('signupEmail').value;
   const password = document.getElementById('signupPassword').value;
   const accountType = document.getElementById('signupAccountType').value;
+  if (!document.getElementById('signupAge').checked) {
+    setStatus('error', 'Please confirm that you are 18 or over to create an account.');
+    btn.disabled = false;
+    return;
+  }
   if (!accountType) {
     setStatus('error', 'Please select an account type.');
     btn.disabled = false;
@@ -200,7 +214,7 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
 
   const { data, error } = await sb.auth.signUp({
     email, password,
-    options: { data: { full_name: fullName, account_type: accountType } }
+    options: { data: { full_name: fullName, account_type: accountType, age_confirmed: true } }
   });
   if (error) {
     setStatus('error', error.message);
