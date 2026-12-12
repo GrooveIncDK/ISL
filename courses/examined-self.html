@@ -348,7 +348,7 @@ async function initEnrolCard() {
     body.innerHTML = '<p class="enrol-note">Enrolment is temporarily unavailable — please contact us directly.</p>';
     return;
   }
-  const { data: course } = await sb.from('courses').select('price_dkk, price_confirmed, duration').eq('id', COURSE_ID).single();
+  const { data: course } = await sb.from('courses').select('price_dkk, price_confirmed, duration, on_sale').eq('id', COURSE_ID).single();
   if (durationEl) durationEl.textContent = (course && course.duration) || 'To be confirmed';
   if (!course) {
     body.innerHTML = '<p class="enrol-note">Enrolment is temporarily unavailable — please contact us directly.</p>';
@@ -368,6 +368,16 @@ async function initEnrolCard() {
     body.innerHTML =
       '<div class="price-display"><span class="price-label">Course fee</span><span class="price-value">To be confirmed</span></div>' +
       '<p class="enrol-note">Pricing for this course is being finalised. Ask below and we&rsquo;ll let you know the moment enrolment opens.</p>' +
+      '<a class="btn btn-gold" href="mailto:admin@ISLearning.org?subject=' + encodeURIComponent(COURSE_TITLE + ' — notify me when enrolment opens') + '">Notify me</a>';
+    return;
+  }
+
+  // Not open for enrolment until the course content is in (#81).
+  if (!course.on_sale) {
+    body.innerHTML =
+      '<div class="price-display"><span class="price-label">Course fee</span><span class="price-value">' + course.price_dkk.toLocaleString('da-DK') + ' DKK</span></div>' +
+      '<p class="vat-note" style="margin:-8px 0 14px;font-size:0.82rem;color:var(--charcoal-soft);">From 1 January 2028: ' + Math.round(course.price_dkk * 1.25).toLocaleString('da-DK') + ' kr incl. 25%&nbsp;VAT</p>' +
+      '<p class="enrol-note">This course opens for enrolment soon. Ask below and we&rsquo;ll let you know the moment enrolment opens.</p>' +
       '<a class="btn btn-gold" href="mailto:admin@ISLearning.org?subject=' + encodeURIComponent(COURSE_TITLE + ' — notify me when enrolment opens') + '">Notify me</a>';
     return;
   }
