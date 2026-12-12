@@ -88,7 +88,12 @@ nav.app-links a:hover{color:#fff;}
 .sub-item .who{font-weight:500;font-size:0.94rem;}
 .sub-item .what{font-size:0.82rem;color:var(--soft-on-dark);margin-top:3px;}
 .sub-item .when{font-size:0.74rem;color:var(--soft-on-dark);margin-top:6px;opacity:0.8;}
-.edited-badge{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;background:var(--gold);color:var(--charcoal);font-size:0.72rem;font-weight:500;}
+.edited-badge,.status-badge{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;font-size:0.72rem;font-weight:500;}
+.edited-badge,.status-badge.edited{background:var(--gold);color:var(--charcoal);}
+.status-badge.needs{background:var(--turquoise);color:var(--charcoal);}
+.status-badge.done{background:none;border:1px solid var(--line-dark);color:var(--soft-on-dark);font-weight:400;}
+.pending-count{font-size:0.86rem;color:var(--soft-on-dark);margin:-6px 0 12px;}
+.pending-count strong{color:var(--gold);font-weight:500;}
 .edited-note{margin:0 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:8px;font-size:0.9rem;}
 
 .mark-pane{min-width:0;}
@@ -189,43 +194,59 @@ nav.app-links a:hover{color:#fff;}
     submissions.forEach(s => {
       const last = lastComment[s.user_id + '|' + s.content_id];
       s.editedAfterComment = !!(last && s.attempted_at && new Date(s.attempted_at) > new Date(last));
+      s.status = s.editedAfterComment ? 'edited' : (last ? 'done' : 'needs');
     });
-    submissions.sort((a, b) => (b.editedAfterComment - a.editedAfterComment));
   }
 
   root.className = '';
   root.innerHTML =
     '<div class="wrap page-hero"><span class="eyebrow">Tutor</span><h1>Mark Student Work</h1><div class="sub">Select a piece of writing, highlight any part of it, and add a comment. Students see your comments on their own copy.</div></div>' +
     '<div class="wrap mark-layout">' +
-      '<div class="sub-list-wrap"><h2>Submissions</h2><ul class="sub-list" id="subList"></ul></div>' +
+      '<div class="sub-list-wrap"><h2>Submissions</h2><div class="pending-count" id="pendingCount"></div><ul class="sub-list" id="subList"></ul></div>' +
       '<div class="mark-pane" id="markPane"><div class="placeholder-pane">Choose a submission on the left to read and comment on it.</div></div>' +
     '</div>';
 
   const subListEl = document.getElementById('subList');
   const markPaneEl = document.getElementById('markPane');
 
-  if (submissions.length === 0) {
-    subListEl.innerHTML = '<div class="empty-note">No students have submitted any written work yet.</div>';
-  } else {
-    subListEl.innerHTML = submissions.map((s, i) => {
+  let activeIdx = null;
+  let currentText = '';
+  let currentSubmission = null;
+  let pendingSelection = null;
+
+  const STATUS_RANK = { edited: 0, needs: 1, done: 2 };
+  const STATUS_LABEL = { edited: 'Edited after your comment', needs: 'Needs your comment', done: 'Commented' };
+
+  function renderList() {
+    const pendingEl = document.getElementById('pendingCount');
+    if (submissions.length === 0) {
+      pendingEl.textContent = '';
+      subListEl.innerHTML = '<div class="empty-note">No students have submitted any written work yet.</div>';
+      return;
+    }
+    const waiting = submissions.filter(s => s.status !== 'done').length;
+    pendingEl.innerHTML = waiting ? '<strong>' + waiting + '</strong> waiting for you' : 'All caught up';
+    // Pending work first (edited, then needs comment, then commented); newest first within each group.
+    const order = submissions.map((s, i) => i).sort((a, b) =>
+      (STATUS_RANK[submissions[a].status] - STATUS_RANK[submissions[b].status]) ||
+      (new Date(submissions[b].attempted_at) - new Date(submissions[a].attempted_at)));
+    subListEl.innerHTML = order.map(i => {
+      const s = submissions[i];
       const who = (s.profiles && (s.profiles.full_name || s.profiles.email)) || 'Unknown student';
       const cc = s.course_content || {};
       const courseTitle = (cc.courses && cc.courses.title) || cc.course_id || '';
       const what = (cc.week_number ? 'Week ' + cc.week_number + ' — ' : '') + (cc.title || '');
       const when = s.attempted_at ? new Date(s.attempted_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-      return '<li><button type="button" class="sub-item" data-idx="' + i + '">' +
+      return '<li><button type="button" class="sub-item' + (i === activeIdx ? ' active' : '') + '" data-idx="' + i + '">' +
         '<div class="who">' + islEsc(who) + '</div>' +
         '<div class="what">' + islEsc(courseTitle) + (courseTitle && what ? ' &middot; ' : '') + islEsc(what) + '</div>' +
         '<div class="when">' + islEsc(when) + '</div>' +
-        (s.editedAfterComment ? '<span class="edited-badge">Edited after your comment</span>' : '') +
+        '<span class="status-badge ' + s.status + '">' + STATUS_LABEL[s.status] + '</span>' +
       '</button></li>';
     }).join('');
   }
 
-  let activeIdx = null;
-  let currentText = '';
-  let currentSubmission = null;
-  let pendingSelection = null;
+  renderList();
 
   async function openSubmission(idx) {
     activeIdx = idx;
@@ -318,10 +339,11 @@ nav.app-links a:hover{color:#fff;}
     });
     saveBtn.disabled = false;
     if (error) { alert('Could not save comment — please try again.'); return; }
-    if (currentSubmission.editedAfterComment) {
+    if (currentSubmission.status !== 'done') {
       currentSubmission.editedAfterComment = false;
+      currentSubmission.status = 'done';
       document.getElementById('editedNote')?.remove();
-      subListEl.querySelector('.sub-item[data-idx="' + activeIdx + '"] .edited-badge')?.remove();
+      renderList();
     }
     hideComposer();
     await renderText();
@@ -333,7 +355,7 @@ nav.app-links a:hover{color:#fff;}
     openSubmission(Number(btn.dataset.idx));
   });
 
-  if (submissions.length > 0) openSubmission(0);
+  if (submissions.length > 0) openSubmission(Number(subListEl.querySelector('.sub-item').dataset.idx));
 })();
 
 document.getElementById('signOutBtn').addEventListener('click', async () => {
