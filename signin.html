@@ -169,6 +169,19 @@ if (new URLSearchParams(window.location.search).get('returnTo')) {
   setStatus('info', 'Please sign in to continue.');
 }
 
+// ---- Arriving from the email confirmation link ----
+// Supabase returns confirmed students to signin.html?confirmed=1. If the
+// link was expired or already used, it adds #error=... to the address.
+(function () {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  if (hash.get('error')) {
+    setStatus('error', "This confirmation link has expired or has already been used. If you have already confirmed your email, simply sign in. Otherwise, create your account again and we'll send a new link.");
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  } else if (new URLSearchParams(window.location.search).get('confirmed')) {
+    setStatus('success', 'Your email is confirmed. Please sign in to continue.');
+  }
+})();
+
 // ---- Sign in ----
 document.getElementById('signinForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -214,7 +227,10 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
 
   const { data, error } = await sb.auth.signUp({
     email, password,
-    options: { data: { full_name: fullName, account_type: accountType, age_confirmed: true } }
+    options: {
+      data: { full_name: fullName, account_type: accountType, age_confirmed: true },
+      emailRedirectTo: 'https://www.islearning.org/signin.html?confirmed=1'
+    }
   });
   if (error) {
     setStatus('error', error.message);
