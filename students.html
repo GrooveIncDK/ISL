@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Students — ISL, The Institute of Spiritual Learning</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night: #171B21; --night-2: #212730;
+  --gold: #F0B106; --turquoise: #2BACCC; --turquoise-text: #6cc9e0; --skyblue: #54ACD9; --lavender: #BE81F7;
+  --charcoal: #343434;
+  --line-dark: rgba(255,255,255,0.14); --ink-on-dark: rgba(255,255,255,0.92); --soft-on-dark: rgba(255,255,255,0.62);
+  --clr-success: #3ddc9b; --clr-error: #ff8a75;
+  --radius-md: 12px; --max: 1000px;
+  /* Sampled from the Omega Document's own "Negative — Brand Colour"
+     reversal card (page 1): a top-to-bottom Turquoise fade, #2BACCC
+     into a deepened #1F7E95 — the one place the source document puts
+     the palette into a dark register, so it anchors this site's
+     "night" theme instead of an unrelated navy — mirrored again at
+     the very bottom of the page so a long page fades back up into
+     blue rather than running out into flat black. */
+  --grad-top: #2BACCC; --grad-mid: #1F7E95;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 520px at 50% 0%, rgba(43,172,204,0.30), transparent 75%),
+    radial-gradient(1200px 520px at 50% 100%, rgba(43,172,204,0.30), transparent 75%),
+    linear-gradient(180deg, var(--grad-mid) 0%, var(--night) 85%) no-repeat,
+    linear-gradient(0deg, var(--grad-mid) 0%, var(--night) 85%) no-repeat,
+    var(--night);
+  background-position: 50% 0%, 50% 100%, top, bottom, 0 0;
+  background-size: 100% 100%, 100% 100%, 100% 1600px, 100% 900px, 100% 100%;
+  background-repeat: no-repeat;
+  color:var(--ink-on-dark);font-family:"Jost",Arial,sans-serif;font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;margin:0;color:#fff;}
+a{color:var(--turquoise-text);text-decoration:none;}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px;}
+.eyebrow{font-family:"Jost",Arial,sans-serif;font-size:0.72rem;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;color:var(--skyblue);margin:0 0 14px;display:block;}
+
+header.app-nav{border-bottom:1px solid var(--line-dark);background:var(--night);position:sticky;top:0;z-index:40;}
+.nav-row{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px;flex-wrap:wrap;gap:12px;}
+.wordmark{display:flex;align-items:center;gap:12px;color:#fff;}
+.wordmark .isl-icon{height:30px;width:auto;}
+.wordmark .isl-icon-ring{color:var(--turquoise);}
+/* Dots switch from the light-page's dark-navy fill to solid white on this
+   dark ground — same call already made for isl-logo-lockup-dark.svg (the
+   OG-card lockup): a dark-navy dot on a night-coloured background is
+   nearly invisible, white reads clearly against it. */
+.wordmark .isl-icon-dot{fill:#fff;}
+/* This header was missing the "ISL" letters and the two-line descriptor
+   that every other page's nav shows next to the icon (see chrome.py's
+   nav_html) — it had collapsed to icon + one line of small text. Restoring
+   the same three-part wordmark here, recoloured for this page's dark
+   ground with the vars already defined above. */
+.wordmark .isl-letters{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:1.3rem;color:#fff;line-height:1;}
+.wordmark .tagline{font-family:"Jost",Arial,sans-serif;font-size:0.58rem;font-weight:500;line-height:1.4;letter-spacing:0.04em;text-transform:uppercase;}
+.wordmark .tagline .l1{color:var(--soft-on-dark);display:block;}
+.wordmark .tagline .l2{color:var(--turquoise-text);display:block;}
+nav.app-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+nav.app-links a{font-family:"Jost",Arial,sans-serif;font-size:0.92rem;font-weight:300;color:var(--soft-on-dark);padding:10px 15px;}
+nav.app-links a.active{color:var(--gold);font-weight:500;}
+nav.app-links a:hover{color:#fff;}
+#signOutBtn{background:none;border:1px solid var(--line-dark);color:var(--ink-on-dark);border-radius:999px;padding:9px 18px;cursor:pointer;font-size:.82rem;font-family:"Jost",Arial,sans-serif;}
+#signOutBtn:hover{border-color:var(--turquoise);color:var(--turquoise-text);}
+
+main{padding:0 0 90px;}
+.lib-hero{padding:52px 0 36px;}
+.lib-hero h1{font-style:italic;font-size:clamp(1.9rem,3.6vw,2.3rem);margin-bottom:10px;}
+.sub{color:var(--soft-on-dark);margin:0;max-width:60ch;}
+
+.keep-note{display:flex;gap:16px;align-items:flex-start;background:var(--night-2);border:1px solid var(--line-dark);border-radius:14px;padding:26px 28px;margin-bottom:36px;}
+.keep-note svg{width:26px;height:26px;color:var(--gold);flex-shrink:0;margin-top:2px;}
+.keep-note p{margin:0;color:var(--soft-on-dark);font-size:0.96rem;max-width:68ch;}
+.keep-note strong{color:#fff;}
+
+.empty-state{background:var(--night-2);border:1px solid var(--line-dark);border-radius:var(--radius-md);padding:48px;text-align:center;color:var(--soft-on-dark);}
+.empty-state a{color:var(--turquoise-text);font-weight:500;}
+
+.course-block{background:var(--night-2);border:1px solid var(--line-dark);border-radius:14px;padding:28px 28px 24px;margin-bottom:22px;}
+.course-block h2{font-style:italic;font-size:1.4rem;margin:0 0 4px;}
+.course-block .meta{color:var(--soft-on-dark);font-size:.85rem;margin-bottom:20px;}
+.btn-gold{background:var(--gold);color:var(--charcoal);border:none;border-radius:999px;padding:11px 20px;font-weight:500;font-size:.85rem;text-decoration:none;white-space:nowrap;font-family:"Jost",Arial,sans-serif;display:inline-block;}
+.open-room-row{margin:-8px 0 20px;}
+.content-item{border-top:1px solid var(--line-dark);padding:18px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+.content-item:first-of-type{border-top:none;}
+.content-item h3{font-family:"Jost",Arial,sans-serif;font-weight:500;font-size:.98rem;margin:0 0 4px;color:#fff;}
+.content-item p{font-size:.88rem;color:var(--soft-on-dark);margin:0;}
+.content-item .week{font-family:"Jost",Arial,sans-serif;font-size:.68rem;color:var(--skyblue);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+.attempt-btn{flex-shrink:0;background:rgba(43,172,204,0.12);color:var(--turquoise-text);border:1px solid rgba(43,172,204,0.35);border-radius:999px;padding:9px 16px;font-size:.82rem;font-weight:500;cursor:pointer;white-space:nowrap;font-family:"Jost",Arial,sans-serif;}
+.attempt-btn.done{background:var(--clr-success);color:var(--night);border-color:var(--clr-success);cursor:default;}
+.download-link{display:inline-block;margin-top:6px;font-size:.82rem;color:var(--gold);}
+.no-content-note{color:var(--soft-on-dark);font-size:.9rem;}
+
+.booking-cta{background:rgba(240,177,6,0.08);border:1px solid rgba(240,177,6,0.3);border-radius:var(--radius-md);padding:20px 24px;margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.booking-cta p{margin:0;font-size:.9rem;color:var(--ink-on-dark);}
+.booking-cta .btn-gold{background:var(--gold);color:var(--charcoal);border:none;border-radius:999px;padding:11px 20px;font-weight:500;font-size:.85rem;text-decoration:none;white-space:nowrap;font-family:"Jost",Arial,sans-serif;}
+.loading{text-align:center;padding:70px 0;color:var(--soft-on-dark);}
+
+.page-hero{padding:52px 0 26px;}
+.page-hero h1{font-style:italic;font-size:clamp(1.9rem,3.6vw,2.3rem);margin-bottom:8px;}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+.tile{background:var(--night-2);border:1px solid var(--line-dark);border-radius:12px;padding:16px 18px;}
+.tile .k{font-size:.8rem;color:var(--soft-on-dark);}
+.tile .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;color:#fff;line-height:1.1;}
+.course-lines{margin:0 0 26px;padding:0;list-style:none;color:var(--soft-on-dark);font-size:.92rem;}
+.course-lines li{padding:2px 0;}
+.course-lines strong{color:#fff;font-weight:500;}
+.table-wrap{background:var(--night-2);border:1px solid var(--line-dark);border-radius:14px;overflow-x:auto;margin-bottom:22px;}
+table.students{width:100%;border-collapse:collapse;font-size:.9rem;min-width:720px;}
+table.students th{text-align:left;font-weight:500;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--skyblue);padding:14px 16px;border-bottom:1px solid var(--line-dark);}
+table.students td{padding:12px 16px;border-top:1px solid var(--line-dark);color:var(--ink-on-dark);vertical-align:top;}
+table.students tbody tr{cursor:pointer;}
+table.students tbody tr:hover td{background:rgba(255,255,255,0.03);}
+table.students tbody tr.active td{background:rgba(43,172,204,0.10);}
+table.students tbody tr:focus-visible{outline:2px solid var(--turquoise);outline-offset:-2px;}
+.panel{background:var(--night-2);border:1px solid var(--line-dark);border-radius:14px;padding:24px 26px;margin-bottom:22px;}
+.panel h2{font-style:italic;font-size:1.35rem;margin:0 0 8px;}
+.panel .line{color:var(--soft-on-dark);font-size:.9rem;margin:0;}
+.panel .item{border-top:1px solid var(--line-dark);padding:14px 0 0;margin-top:14px;}
+.panel .item h3{font-family:"Jost",Arial,sans-serif;font-weight:500;font-size:1rem;margin:0 0 4px;color:#fff;}
+.btn-outline{background:none;border:1px solid var(--line-dark);color:var(--ink-on-dark);border-radius:999px;padding:9px 18px;cursor:pointer;font-size:.85rem;font-family:"Jost",Arial,sans-serif;margin-top:16px;}
+.btn-outline:hover{border-color:var(--turquoise);color:var(--turquoise-text);}
+.msg{font-size:.88rem;margin:8px 0 0;min-height:1.2em;}
+.msg.ok{color:var(--clr-success);} .msg.err{color:var(--clr-error);}
+.own{color:var(--soft-on-dark);font-size:.88rem;margin:10px 0 0;}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));}}
+</style>
+</head>
+<body>
+<header class="app-nav">
+  <div class="wrap nav-row">
+    <a class="wordmark" href="index.html">
+      <span data-isl-logo data-height="30px"></span>
+      <span class="isl-letters">ISL</span>
+      <span class="tagline"><span class="l1">The Institute</span><span class="l2">of Spiritual Learning</span></span>
+    </a>
+    <nav class="app-links" id="appLinks">
+      <a href="index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="account.html">My Courses</a>
+      <a href="mark-work.html">Teacher Dashboard</a>
+      <a class="active" href="students.html">Students</a>
+      <button id="signOutBtn" type="button">Sign Out</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-hero">
+    <span class="eyebrow">Tutor</span>
+    <h1>Students</h1>
+    <p class="sub">An overview of every student, their courses and where they are.</p>
+  </div>
+  <div id="content" class="loading">Loading&hellip;</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/site-nav.js"></script>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const TYPE = { private: 'Private', business: 'Business' };
+
+(async () => {
+  const contentEl = document.getElementById('content');
+  if (typeof sb === 'undefined' || !sb) {
+    contentEl.className = '';
+    contentEl.innerHTML = '<div class="empty-state">We couldn&rsquo;t connect to our account system. Please check your connection and refresh the page.</div>';
+    return;
+  }
+  const user = await requireAuth();
+  if (!user) return;
+  if (!(await isAdmin())) {
+    contentEl.className = '';
+    contentEl.innerHTML = '<div class="empty-state"><h1>Not authorised</h1><p>This page is for marking student work and isn&rsquo;t part of your account.</p><a href="account.html">Back to My Courses</a></div>';
+    return;
+  }
+
+  const [ov, pur, crs, cnt, prg, cmt, elig] = await Promise.all([
+    sb.rpc('admin_student_overview'),
+    sb.from('purchases').select('user_id, course_id, created_at, amount_dkk, paypal_order_id').eq('status', 'paid'),
+    sb.from('courses').select('id, title, sort_order').order('sort_order'),
+    sb.from('course_content').select('id, course_id, content_type'),
+    sb.from('progress').select('user_id, content_id, reflection_text, attempted_at'),
+    sb.from('comments').select('student_id, content_id, created_at'),
+    sb.from('booking_eligibility').select('user_id, course_id'),
+  ]);
+  const people = ov.data || [];
+  const me = people.find(p => p.id === user.id);
+  const students = people.filter(p => !p.is_admin);
+  const studentIds = new Set(students.map(s => s.id));
+  const purchases = (pur.data || []).filter(p => studentIds.has(p.user_id));
+  const courses = crs.data || [];
+  const titleOf = id => (courses.find(c => c.id === id) || {}).title || id;
+  const content = cnt.data || [];
+  const progress = prg.data || [];
+  const comments = cmt.data || [];
+  const eligible = (elig.data || []).filter(e => studentIds.has(e.user_id));
+
+  const lastComment = {};
+  comments.forEach(c => { const k = c.student_id + '|' + c.content_id; if (!lastComment[k] || c.created_at > lastComment[k]) lastComment[k] = c.created_at; });
+  const progOf = (uid, cid) => progress.find(r => r.user_id === uid && r.content_id === cid);
+
+  function courseStatus(uid, courseId) {
+    const readings = content.filter(c => c.course_id === courseId && c.content_type === 'reading');
+    const exercises = content.filter(c => c.course_id === courseId && c.content_type === 'exercise');
+    const readDone = readings.filter(r => progOf(uid, r.id)).length;
+    const answered = exercises.filter(e => { const p = progOf(uid, e.id); return p && p.reflection_text; });
+    let commented = 0, waiting = 0;
+    answered.forEach(e => {
+      const last = lastComment[uid + '|' + e.id];
+      const p = progOf(uid, e.id);
+      if (last) commented++;
+      if (!last || new Date(p.attempted_at) > new Date(last)) waiting++;
+    });
+    const unlocked = eligible.some(x => x.user_id === uid && x.course_id === courseId);
+    return { readings: readings.length, readDone, exercises: exercises.length, answered: answered.length, commented, waiting, unlocked };
+  }
+  const progressLine = s => 'Readings ' + s.readDone + ' of ' + s.readings + ' &middot; Answers ' + s.answered + ' of ' + s.exercises +
+    ' &middot; Comments on ' + s.commented + ' of ' + s.answered + ' answers &middot; Tutorial: ' + (s.unlocked ? 'Unlocked' : 'Not yet unlocked');
+
+  // ---- Summary ----
+  let waitingTotal = 0;
+  purchases.forEach(p => { waitingTotal += courseStatus(p.user_id, p.course_id).waiting; });
+  let html = '<div class="tiles">' +
+    '<div class="tile"><div class="k">Students</div><div class="v">' + students.length + '</div></div>' +
+    '<div class="tile"><div class="k">Enrolments</div><div class="v">' + purchases.length + '</div></div>' +
+    '<div class="tile"><div class="k">Waiting for your comment</div><div class="v">' + waitingTotal + '</div></div>' +
+    '<div class="tile"><div class="k">Tutorials unlocked</div><div class="v">' + eligible.length + '</div></div></div>';
+  const enrolledCourses = courses.filter(c => purchases.some(p => p.course_id === c.id));
+  html += '<ul class="course-lines">' + enrolledCourses.map(c =>
+    '<li><strong>' + esc(c.title) + '</strong>: ' + purchases.filter(p => p.course_id === c.id).length + ' enrolled &middot; ' +
+    (n => n + (n === 1 ? ' tutorial unlocked' : ' tutorials unlocked'))(eligible.filter(e => e.course_id === c.id).length) + '</li>').join('') + '</ul>';
+
+  // ---- Table ----
+  html += '<div class="table-wrap"><table class="students"><thead><tr><th>Name</th><th>Email</th><th>Account type</th><th>Joined</th><th>Last sign-in</th><th>Courses</th></tr></thead><tbody>' +
+    students.map(s => '<tr tabindex="0" data-id="' + esc(s.id) + '"><td>' + esc(s.full_name) + '</td><td>' + esc(s.email) + '</td><td>' + esc(TYPE[s.account_type] || s.account_type || '') +
+      '</td><td>' + esc(fmtDate(s.created_at)) + '</td><td>' + esc(fmtDate(s.last_sign_in_at)) + '</td><td>' +
+      esc(purchases.filter(p => p.user_id === s.id).map(p => titleOf(p.course_id)).join(', ')) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+  html += '<div id="detail"></div>';
+  if (me) html += '<p class="own">Signed in as ' + esc(me.email) + ' &middot; Teacher &middot; Last sign-in ' + esc(fmtDate(me.last_sign_in_at)) + '</p>';
+
+  contentEl.className = '';
+  contentEl.innerHTML = html;
+
+  // ---- One student ----
+  const detailEl = document.getElementById('detail');
+  function openStudent(id) {
+    const s = students.find(x => x.id === id);
+    if (!s) return;
+    contentEl.querySelectorAll('tbody tr').forEach(tr => tr.classList.toggle('active', tr.dataset.id === id));
+    const mine = purchases.filter(p => p.user_id === id);
+    let h = '<section class="panel"><h2>' + esc(s.full_name || s.email) + '</h2>' +
+      '<p class="line">Email confirmed: ' + (s.email_confirmed_at ? 'Yes' : 'No') + ' &middot; 18+ confirmed: ' + esc(fmtDate(s.age_confirmed_at)) + '</p>';
+    h += mine.map(p => '<div class="item"><h3>' + esc(titleOf(p.course_id)) + '</h3><p class="line">' + progressLine(courseStatus(id, p.course_id)) + '</p>' +
+      '<p class="line">Purchased ' + esc(fmtDate(p.created_at)) + ' &middot; ' + esc(Number(p.amount_dkk).toLocaleString('da-DK')) + ' DKK &middot; PayPal reference ' + esc(p.paypal_order_id) + '</p></div>').join('');
+    h += '<button type="button" class="btn-outline" id="resetBtn">Send password-reset email</button><p class="msg" id="resetMsg" role="status" aria-live="polite"></p></section>';
+    detailEl.innerHTML = h;
+    document.getElementById('resetBtn').addEventListener('click', async (e) => {
+      const msg = document.getElementById('resetMsg');
+      e.target.disabled = true;
+      const { error } = await sb.auth.resetPasswordForEmail(s.email, { redirectTo: 'https://www.islearning.org/reset-password.html' });
+      e.target.disabled = false;
+      if (error) { msg.className = 'msg err'; msg.textContent = error.message; return; }
+      msg.className = 'msg ok'; msg.textContent = 'Reset email sent to ' + s.email + '.';
+    });
+    detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  contentEl.querySelectorAll('tbody tr').forEach(tr => {
+    tr.addEventListener('click', () => openStudent(tr.dataset.id));
+    tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStudent(tr.dataset.id); } });
+  });
+})();
+
+document.getElementById('signOutBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>

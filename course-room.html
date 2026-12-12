@@ -246,6 +246,10 @@ textarea.reflection{width:100%;min-height:140px;background:var(--night-2);border
     markLink.href = 'mark-work.html';
     markLink.textContent = 'Teacher Dashboard';
     appLinks.insertBefore(markLink, document.getElementById('signOutBtn'));
+    const studentsLink = document.createElement('a');
+    studentsLink.href = 'students.html';
+    studentsLink.textContent = 'Students';
+    appLinks.insertBefore(studentsLink, document.getElementById('signOutBtn'));
   }
 
   if (!courseId) {

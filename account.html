@@ -160,6 +160,10 @@ main{padding:0 0 90px;}
     teacherLink.href = 'mark-work.html';
     teacherLink.textContent = 'Teacher Dashboard';
     appLinks.insertBefore(teacherLink, document.getElementById('signOutBtn'));
+    const studentsLink = document.createElement('a');
+    studentsLink.href = 'students.html';
+    studentsLink.textContent = 'Students';
+    appLinks.insertBefore(studentsLink, document.getElementById('signOutBtn'));
   }
 
   const firstName = (user.user_metadata && user.user_metadata.full_name) ? user.user_metadata.full_name.split(' ')[0] : null;

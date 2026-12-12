@@ -173,7 +173,7 @@
   function makeAccountButton(user, label) {
     var a = document.createElement('a');
     a.className = 'nav-account-btn';
-    a.href = (window.ISL_ROOT || '') + 'account.html';
+    a.href = (window.ISL_ROOT || '') + 'my-account.html';
     a.title = 'Signed in as ' + user.email;
     a.setAttribute('aria-label', 'Signed in as ' + user.email);
     a.dataset.firstName = label;
