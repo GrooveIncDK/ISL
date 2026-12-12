@@ -179,14 +179,19 @@ async function deleteComment(commentId) {
   return { error };
 }
 
-async function createPayPalOrder(courseId) {
+// Version of the withdrawal-consent wording shown at checkout. Must match
+// CONSENT_VERSION in the create-order Edge Function, which holds the exact
+// text that gets recorded in checkout_consents.
+const CONSENT_VERSION = "2026-12-12";
+
+async function createPayPalOrder(courseId, consent) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) throw new Error("Not signed in");
 
   const res = await fetch(`${SUPABASE_URL}/functions/v1/create-order`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
-    body: JSON.stringify({ courseId }),
+    body: JSON.stringify({ courseId, consent: consent === true, consentVersion: CONSENT_VERSION }),
   });
   const result = await res.json();
   if (!res.ok) throw new Error(result.error || "Could not start checkout");

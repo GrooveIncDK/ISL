@@ -375,12 +375,15 @@ async function initEnrolCard() {
   body.innerHTML =
     '<div class="price-display"><span class="price-label">Course fee</span><span class="price-value">' + course.price_dkk.toLocaleString('da-DK') + ' DKK</span></div>' +
     '<div class="sandbox-banner"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 5.5v2.5M7 9.5h.01" stroke-linecap="round"/></svg><span>Sandbox mode — charged via PayPal in EUR, converted from the DKK price shown.</span></div>' +
+    '<label class="consent" id="consent-wrap" style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 12px;font-size:0.86rem;line-height:1.5;color:var(--charcoal);cursor:pointer;"><input type="checkbox" id="withdrawal-consent" style="margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--turquoise);"><span>I ask ISL to give me access to this course immediately, before the 14-day withdrawal period ends, and I understand that I lose my right of withdrawal once access begins. See <a href="../terms.html#s9">Terms of Service &sect;9</a>.</span></label>' +
     '<div id="paypal-button-container"></div>' +
     '<div id="paypal-status" class="paypal-status" role="alert" aria-live="polite"></div>' +
     '<div class="confirmation-panel" id="confirmation-panel"><div class="conf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Enrolment Confirmed!</h4><p id="confirmation-msg"></p></div>' +
     '<p class="paypal-trust"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5" width="8" height="6" rx="1"/><path d="M4 5V4a2 2 0 114 0v1" stroke-linecap="round"/></svg>Secure checkout via PayPal &middot; Sandbox mode</p>';
 
   if (!user) {
+    const consentWrap = document.getElementById('consent-wrap');
+    if (consentWrap) consentWrap.remove();
     document.getElementById('paypal-button-container').innerHTML =
       '<a href="../signin.html?returnTo=' + encodeURIComponent(window.location.pathname) + '" class="btn btn-primary">Sign in to enrol</a>';
     return;
@@ -416,10 +419,21 @@ function renderPayPalButtons() {
   function setStatus(type, message) { statusEl.className = 'paypal-status ' + type; statusEl.textContent = message; }
   function clearStatus() { statusEl.className = 'paypal-status'; statusEl.textContent = ''; }
 
+  const consentBox = document.getElementById('withdrawal-consent');
+
   window.paypal.Buttons({
+    onInit(data, actions) {
+      if (!consentBox || !consentBox.checked) actions.disable();
+      if (consentBox) consentBox.addEventListener('change', () => {
+        if (consentBox.checked) { actions.enable(); clearStatus(); } else { actions.disable(); }
+      });
+    },
+    onClick() {
+      if (!consentBox || !consentBox.checked) setStatus('error', 'Please tick the box above to confirm immediate access before paying.');
+    },
     createOrder(data, actions) {
       clearStatus();
-      return createPayPalOrder(COURSE_ID).catch(err => {
+      return createPayPalOrder(COURSE_ID, !!(consentBox && consentBox.checked)).catch(err => {
         console.error('Could not create order:', err);
         setStatus('error', 'Could not start checkout: ' + err.message);
         throw err;
