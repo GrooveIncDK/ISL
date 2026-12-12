@@ -88,6 +88,8 @@ nav.app-links a:hover{color:#fff;}
 .sub-item .who{font-weight:500;font-size:0.94rem;}
 .sub-item .what{font-size:0.82rem;color:var(--soft-on-dark);margin-top:3px;}
 .sub-item .when{font-size:0.74rem;color:var(--soft-on-dark);margin-top:6px;opacity:0.8;}
+.edited-badge{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;background:var(--gold);color:var(--charcoal);font-size:0.72rem;font-weight:500;}
+.edited-note{margin:0 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:8px;font-size:0.9rem;}
 
 .mark-pane{min-width:0;}
 .mark-pane-head{margin-bottom:18px;}
@@ -175,6 +177,22 @@ nav.app-links a:hover{color:#fff;}
 
   const submissions = await getAllSubmissions();
 
+  // Flag answers the student edited after the tutor's last comment
+  // (progress.attempted_at is stamped by the database on each real edit).
+  {
+    const { data: allComments } = await sb.from('comments').select('content_id, student_id, created_at');
+    const lastComment = {};
+    (allComments || []).forEach(c => {
+      const k = c.student_id + '|' + c.content_id;
+      if (!lastComment[k] || c.created_at > lastComment[k]) lastComment[k] = c.created_at;
+    });
+    submissions.forEach(s => {
+      const last = lastComment[s.user_id + '|' + s.content_id];
+      s.editedAfterComment = !!(last && s.attempted_at && new Date(s.attempted_at) > new Date(last));
+    });
+    submissions.sort((a, b) => (b.editedAfterComment - a.editedAfterComment));
+  }
+
   root.className = '';
   root.innerHTML =
     '<div class="wrap page-hero"><span class="eyebrow">Tutor</span><h1>Mark Student Work</h1><div class="sub">Select a piece of writing, highlight any part of it, and add a comment. Students see your comments on their own copy.</div></div>' +
@@ -199,6 +217,7 @@ nav.app-links a:hover{color:#fff;}
         '<div class="who">' + islEsc(who) + '</div>' +
         '<div class="what">' + islEsc(courseTitle) + (courseTitle && what ? ' &middot; ' : '') + islEsc(what) + '</div>' +
         '<div class="when">' + islEsc(when) + '</div>' +
+        (s.editedAfterComment ? '<span class="edited-badge">Edited after your comment</span>' : '') +
       '</button></li>';
     }).join('');
   }
@@ -222,6 +241,7 @@ nav.app-links a:hover{color:#fff;}
     markPaneEl.innerHTML =
       '<div class="mark-pane-head"><h2>' + islEsc(what) + '</h2><div class="who">' + islEsc(who) + (courseTitle ? ' &middot; ' + islEsc(courseTitle) : '') + '</div></div>' +
       (cc.body ? '<div class="mark-prompt"><strong>Prompt:</strong> ' + islEsc(cc.body) + '</div>' : '') +
+      (s.editedAfterComment ? '<div class="edited-note" id="editedNote">The student changed this answer on ' + islEsc(new Date(s.attempted_at).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })) + ' after your last comment. Read the new version and add a comment to unlock their tutorial booking again.</div>' : '') +
       '<div class="mark-text" id="markText"></div>' +
       '<div class="mark-hint">Highlight any part of the text above, then add a comment.</div>' +
       '<div class="composer" id="composer" hidden>' +
@@ -298,6 +318,11 @@ nav.app-links a:hover{color:#fff;}
     });
     saveBtn.disabled = false;
     if (error) { alert('Could not save comment — please try again.'); return; }
+    if (currentSubmission.editedAfterComment) {
+      currentSubmission.editedAfterComment = false;
+      document.getElementById('editedNote')?.remove();
+      subListEl.querySelector('.sub-item[data-idx="' + activeIdx + '"] .edited-badge')?.remove();
+    }
     hideComposer();
     await renderText();
   }

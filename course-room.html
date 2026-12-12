@@ -106,6 +106,7 @@ section.room-section h2{font-style:italic;font-size:1.38rem;margin-bottom:20px;}
 .reading-check li.read .tick{background:var(--turquoise);border-color:var(--turquoise);color:var(--charcoal);}
 .reading-check li.read span.title{color:var(--soft-on-dark);text-decoration:line-through;text-decoration-color:rgba(255,255,255,0.3);}
 .reading-check li:disabled, .reading-check li.saving{opacity:0.6;cursor:wait;}
+.reading-check li:focus-visible{outline:2px solid var(--turquoise);outline-offset:2px;}
 .reading-check .rtext{display:flex;flex-direction:column;gap:4px;}
 .reading-check .rnote{font-size:0.84rem;color:var(--soft-on-dark);font-weight:300;}
 
@@ -311,7 +312,7 @@ textarea.reflection{width:100%;min-height:140px;background:var(--night-2);border
     if (label) h += '<span class="week-reading-label">' + esc(label) + '</span>';
     h += '<ul class="reading-check">' + items.map(r => {
       const done = !!progressByContent[r.id];
-      return '<li class="' + (done ? 'read' : '') + '" data-content-id="' + r.id + '"><span class="tick">' + (done ? TICK : '') + '</span> <span class="rtext"><span class="title">' + esc(r.title) + '</span>' + (r.body ? '<span class="rnote">' + esc(r.body) + '</span>' : '') + '</span></li>';
+      return '<li class="' + (done ? 'read' : '') + '" data-content-id="' + r.id + '" role="checkbox" tabindex="0" aria-checked="' + (done ? 'true' : 'false') + '"><span class="tick" aria-hidden="true">' + (done ? TICK : '') + '</span> <span class="rtext"><span class="title">' + esc(r.title) + '</span>' + (r.body ? '<span class="rnote">' + esc(r.body) + '</span>' : '') + '</span></li>';
     }).join('') + '</ul>';
     return h;
   }
@@ -483,12 +484,16 @@ textarea.reflection{width:100%;min-height:140px;background:var(--night-2);border
 
   // Reading: click to toggle attempted
   root.querySelectorAll('.reading-check li').forEach(li => {
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); }
+    });
     li.addEventListener('click', async () => {
       if (li.classList.contains('read') || li.classList.contains('saving')) return;
       li.classList.add('saving');
       await markAttempted(li.dataset.contentId);
       li.classList.remove('saving');
       li.classList.add('read');
+      li.setAttribute('aria-checked', 'true');
       li.querySelector('.tick').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:11px;height:11px;"><path d="M20 6L9 17l-5-5"/></svg>';
     });
   });
