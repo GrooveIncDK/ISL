@@ -127,6 +127,13 @@
         target.appendChild(child.cloneNode(true));
       }
     });
+    // Account button: in the phone menu it reads "Signed in as [first name]" and sits at the top.
+    var acct = target.querySelector('.nav-account-btn');
+    if (acct) {
+      acct.innerHTML = PERSON_ICON;
+      acct.appendChild(document.createTextNode('Signed in as ' + (acct.dataset.firstName || '')));
+      target.insertBefore(acct, target.firstChild);
+    }
     // Re-wire the cloned sign-out button, if present, since cloneNode drops listeners.
     var signOut = target.querySelector('.nav-signout-btn');
     if (signOut) signOut.addEventListener('click', doSignOut);
@@ -136,6 +143,59 @@
     if (typeof sb === 'undefined' || !sb) return;
     await sb.auth.signOut();
     window.location.href = (window.ISL_ROOT || '') + 'index.html';
+  }
+
+  // ---- Account button: shows who is signed in, links to their account ----
+  var PERSON_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+
+  function injectAccountStyles() {
+    if (document.getElementById('islAccountBtnStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'islAccountBtnStyles';
+    st.textContent =
+      '.nav-account-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--turquoise,#2BACCC);border-radius:999px;padding:6px 13px !important;margin:0 6px;font-size:.86rem;line-height:1;white-space:nowrap;}' +
+      '.nav-account-btn:hover{border-color:currentColor;}' +
+      '.mobile-menu .nav-account-btn{border:none;border-bottom:1px solid var(--line,#e5e5e5);border-radius:0;padding:14px 32px !important;margin:0;font-weight:500;}';
+    document.head.appendChild(st);
+  }
+
+  async function getAccountLabel(user) {
+    var name = '';
+    try {
+      var res = await sb.from('profiles').select('full_name').eq('id', user.id).single();
+      name = (res && res.data && res.data.full_name) || '';
+    } catch (e) { /* fall back below */ }
+    if (!name && user.user_metadata && user.user_metadata.full_name) name = user.user_metadata.full_name;
+    var first = (name || '').trim().split(/\s+/)[0];
+    return first || (user.email || '').split('@')[0];
+  }
+
+  function makeAccountButton(user, label) {
+    var a = document.createElement('a');
+    a.className = 'nav-account-btn';
+    a.href = (window.ISL_ROOT || '') + 'account.html';
+    a.title = 'Signed in as ' + user.email;
+    a.setAttribute('aria-label', 'Signed in as ' + user.email);
+    a.dataset.firstName = label;
+    a.innerHTML = PERSON_ICON;
+    a.appendChild(document.createTextNode(label));
+    return a;
+  }
+
+  // Account pages (My Courses, course room, marking, booking) have their
+  // own header: add the button just before their Sign Out button.
+  async function initAppAccountButton() {
+    var signOutBtn = document.getElementById('signOutBtn');
+    var appLinks = signOutBtn && signOutBtn.parentNode;
+    if (!signOutBtn || !appLinks || typeof sb === 'undefined' || !sb || typeof getCurrentUser !== 'function') return;
+    try {
+      var user = await getCurrentUser();
+      if (!user) return;
+      injectAccountStyles();
+      var btn = makeAccountButton(user, await getAccountLabel(user));
+      btn.style.color = '#fff';
+      appLinks.insertBefore(btn, signOutBtn);
+    } catch (e) { /* header stays as it was */ }
   }
 
   async function initAuthSlot() {
@@ -151,6 +211,8 @@
         slot.innerHTML = '<a href="' + (window.ISL_ROOT || '') + 'account.html">My Courses</a>' +
           '<button type="button" class="nav-signout-btn">Sign Out</button>';
         slot.querySelector('.nav-signout-btn').addEventListener('click', doSignOut);
+        injectAccountStyles();
+        slot.insertBefore(makeAccountButton(user, await getAccountLabel(user)), slot.querySelector('.nav-signout-btn'));
       } else {
         var returnTo = encodeURIComponent(window.location.pathname + window.location.search);
         slot.innerHTML = '<a href="' + (window.ISL_ROOT || '') + 'signin.html?returnTo=' + returnTo + '">Sign In</a>';
@@ -167,5 +229,6 @@
     initHamburger();
     await initAuthSlot();
     buildMobileMenu();
+    initAppAccountButton();
   });
 })();
