@@ -184,7 +184,7 @@ const TYPE = { private: 'Private', business: 'Business' };
   if (!user) return;
   if (!(await isAdmin())) {
     contentEl.className = '';
-    contentEl.innerHTML = '<div class="empty-state"><h1>Not authorised</h1><p>This page is for marking student work and isn&rsquo;t part of your account.</p><a href="account.html">Back to My Courses</a></div>';
+    contentEl.innerHTML = '<div class="empty-state"><h1>Not authorised</h1><p>This page is for the tutor&rsquo;s overview of students and isn&rsquo;t part of your account.</p><a href="account.html">Back to My Courses</a></div>';
     return;
   }
 
