@@ -259,7 +259,7 @@ textarea.reflection{width:100%;min-height:140px;background:var(--night-2);border
   }
 
   const [{ data: course }, purchased] = await Promise.all([
-    sb.from('courses').select('id, title, duration').eq('id', courseId).single(),
+    sb.from('courses').select('id, title, duration, closing_intro').eq('id', courseId).single(),
     hasPurchased(courseId),
   ]);
 
@@ -450,7 +450,8 @@ textarea.reflection{width:100%;min-height:140px;background:var(--night-2);border
 
     if (closingWeek !== null) {
       html += '<section class="room-section wrap"><h2>Your closing contemplation</h2>';
-      html += '<p class="closing-intro">The last step before your tutorial &mdash; bring your five handbook paragraphs together into one closing piece.</p>';
+      // Course-specific intro, written per course (courses.closing_intro); none if empty.
+      if (course.closing_intro) html += '<p class="closing-intro">' + esc(course.closing_intro) + '</p>';
       html += byWeek[closingWeek].map(exerciseBlockHtml).join('');
       html += '</section>';
     }
