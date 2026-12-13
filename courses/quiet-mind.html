@@ -266,7 +266,7 @@
     <div class="contact-inner">
       <div>
         <h2>Get in touch</h2>
-        <p style="color:var(--charcoal-soft);margin-top:14px;">Not quite ready to enrol, or have questions before you commit? Send a message below and it opens directly in your email client, addressed to the institute &mdash; free, and without obligation.</p>
+        <p style="color:var(--charcoal-soft);margin-top:14px;">Not quite ready to enrol, or have questions before you commit? Send a message below and it comes straight to the institute &mdash; free, and without obligation.</p>
         <div class="contact-details">
           <div class="contact-detail"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 5h14v10a1 1 0 01-1 1H3a1 1 0 01-1-1V5z"/><path d="M2 5l7 6 7-6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>admin@ISLearning.org</span></div>
           <div class="contact-detail"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3h4l1.5 3.5-2 1.2A10 10 0 0011.3 11l1.2-2L16 10.5V15A1 1 0 0115 16 13 13 0 012 3a1 1 0 011-1z"/></svg><span>+45 3115 5327</span></div>
@@ -287,6 +287,7 @@
               <span class="field-error" id="f-email-err">Please enter a valid email address.</span>
             </div>
           </div>
+          <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;"><label for="f-website">Website</label><input type="text" id="f-website" tabindex="-1" autocomplete="off"></div>
           <div class="form-group">
             <label for="f-phone">Phone number</label>
             <input type="tel" id="f-phone">
@@ -300,7 +301,8 @@
             <svg viewBox="0 0 18 18" fill="none"><path d="M2 9h14M9 3l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Send enquiry
           </button>
-          <p class="form-note">This opens your email client with the message pre-filled &mdash; nothing is sent automatically.</p>
+          <p class="form-note">Your message is sent to admin@ISLearning.org. We&rsquo;ll reply to the email address you give.</p>
+          <p class="form-status" id="form-status" role="status" aria-live="polite" style="margin:10px 0 0;font-size:0.9rem;"></p>
         </form>
       </div>
     </div>
@@ -476,8 +478,7 @@ function renderPayPalButtons() {
 
 initEnrolCard();
 
-// ---- Enquiry form: composes a mailto: message. No backend exists yet,
-// so this is deliberately honest rather than faking a "message sent" state. ----
+// ---- Enquiry form: sent to admin@islearning.org by the send-enquiry function (#56). ----
 const enquiryForm = document.getElementById('enquiry-form');
 function validateField(input) {
   const errEl = document.getElementById(input.id + '-err');
@@ -502,9 +503,23 @@ enquiryForm.addEventListener('submit', (e) => {
   const email = document.getElementById('f-email').value.trim();
   const phone = document.getElementById('f-phone').value.trim();
   const message = document.getElementById('f-message').value.trim();
-  const subject = 'Enquiry — ' + COURSE_TITLE;
-  const bodyText = 'Name: ' + name + '\nEmail: ' + email + (phone ? '\nPhone: ' + phone : '') + '\n\n' + message;
-  window.location.href = 'mailto:admin@ISLearning.org?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyText);
+  const statusEl = document.getElementById('form-status');
+  const btn = document.getElementById('form-submit-btn');
+  btn.disabled = true;
+  statusEl.textContent = '';
+  fetch(SUPABASE_URL + '/functions/v1/send-enquiry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
+    body: JSON.stringify({ name, email, phone, message, course: COURSE_TITLE, website: document.getElementById('f-website').value }),
+  }).then(r => {
+    if (!r.ok) throw new Error('send failed');
+    statusEl.style.color = 'var(--clr-success, #1f9d6b)';
+    statusEl.textContent = 'Thank you \u2014 your message has been sent. We\u2019ll reply to ' + email + ' as soon as we can.';
+    enquiryForm.reset();
+  }).catch(() => {
+    statusEl.style.color = 'var(--clr-error, #c0392b)';
+    statusEl.textContent = 'Your message couldn\u2019t be sent. Please email admin@ISLearning.org directly.';
+  }).finally(() => { btn.disabled = false; });
 });
 </script>
 <script src="../assets/js/site-nav.js"></script>

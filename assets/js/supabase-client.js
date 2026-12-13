@@ -97,7 +97,22 @@ async function saveReflection(contentId, text) {
   const { error } = await sb.from("progress").upsert({
     user_id: user.id, content_id: contentId, reflection_text: text, attempted_at: new Date().toISOString(),
   });
+  if (!error) notifyTutorOfEdit(contentId); // tutor alert if this changed an already-commented answer
   return { error };
+}
+
+// Asks the notify-edit function to email the tutor if this save changed an
+// answer after the tutor's last comment. The server decides; fire and forget.
+async function notifyTutorOfEdit(contentId) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    await fetch(`${SUPABASE_URL}/functions/v1/notify-edit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
+      body: JSON.stringify({ contentId }),
+    });
+  } catch (e) { /* the save itself already succeeded */ }
 }
 
 async function getBookingEligibility() {
